@@ -1,5 +1,15 @@
 {
   "rewrites": [
     { "source": "/_blob/:id", "destination": "/images/:id.png" }
-  ]
+  ],
+  "redirects": [
+    { "source": "/writing-forecast.json", "destination": "/", "permanent": false },
+    { "source": "/speaking.json", "destination": "/", "permanent": false },
+    { "source": "/supabase/:path*", "destination": "/", "permanent": false },
+    { "source": "/HUONG-DAN.md", "destination": "/", "permanent": false },
+    { "source": "/index.backup-truoc-dang-nhap.html", "destination": "/", "permanent": false }
+  ],
+  "functions": {
+    "api/content.js": { "includeFiles": "{writing-forecast.json,speaking.json}" }
+  }
 }

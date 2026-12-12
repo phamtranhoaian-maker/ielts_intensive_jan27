@@ -206,6 +206,8 @@ mark.hot{outline:2px solid var(--red)}
 </main>
 <div id="tip" role="status"><button id="tipX" aria-label="Close">✕</button><div id="tipC"></div></div>
 <footer>Sự học như con thuyền trôi trên dòng ngược nước, không tiến ắt sẽ lùi</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
 
 <script>
 {
@@ -289,7 +291,7 @@ function route(){
   else{D.style.display="none";FS.style.display="block";setMode(mode)}
 }
 addEventListener("hashchange",route);
-fetch("writing-forecast.json").then(r=>r.json()).then(j=>{FC=j;route()}).catch(()=>{$("groups").innerHTML='<p class="tag">Could not load the prompts.</p>'});
+AUTH.get("writing-forecast.json").then(j=>{FC=j;route()}).catch(()=>{$("groups").innerHTML='<p class="tag">Could not load the prompts.</p>'});
 }
 </script>
 
@@ -395,7 +397,7 @@ function sroute(){
   SD.style.display="none";SP.style.display="block";$("tip").style.display="none";draw();
 }
 addEventListener("hashchange",sroute);
-fetch("speaking.json").then(r=>r.json()).then(j=>{S=j;sroute()}).catch(()=>{B.innerHTML='<p class="tag">Could not load speaking materials.</p>'});
+AUTH.get("speaking.json").then(j=>{S=j;sroute()}).catch(()=>{B.innerHTML='<p class="tag">Could not load speaking materials.</p>'});
 }
 </script>
 
