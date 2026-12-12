@@ -233,7 +233,7 @@ function groups(){
   if(!list.length){$("groups").innerHTML='<p class="tag">No prompts match your search.</p>';return}
   let k=0;
   $("groups").innerHTML=[...m].map(([g,arr])=>`<div class="grp"><h3>${esc(g)} · ${arr.length}</h3>`+(mode==="prompts"
-    ?`<ol class="plist">${arr.map(x=>`<li><div class="pt"><b>${++k}.</b><span>${esc(x.title)}${x.kind?" · "+esc(x.kind):""}</span></div><p>${esc(x.prompt)}</p>${x.img?`<details><summary>Show chart</summary><div class="fig"><img src="/_blob/${esc(x.img)}" alt="Chart for this prompt" loading="lazy"></div></details>`:x.table?`<details><summary>Show table</summary>${tableHTML(x.table)}</details>`:""}</li>`).join("")}</ol>`
+    ?`<ol class="plist">${arr.map(x=>`<li><div class="pt"><b>${++k}.</b><span>${esc(x.title)}${x.kind?" · "+esc(x.kind):""}</span></div><p>${esc(x.prompt)}</p>${x.img?`<details><summary>Show chart</summary><div class="fig"><img src="images/${esc(x.img)}.png" alt="Chart for this prompt" loading="lazy"></div></details>`:x.table?`<details><summary>Show table</summary>${tableHTML(x.table)}</details>`:""}</li>`).join("")}</ol>`
     :`<div class="cards">${arr.map(x=>`<a class="card" href="#w-${x.id}"><span class="no">Task ${x.task}${x.samples.length>1?" · "+x.samples.length+" samples":""}</span><b>${esc(x.title)}</b><small>${esc(x.kind||x.cat)}</small></a>`).join("")}</div>`)+`</div>`).join("");
 }
 $("bT1").onclick=()=>{task=1;cat="All";groups()};$("bT2").onclick=()=>{task=2;cat="All";groups()};
@@ -259,7 +259,7 @@ function detail(id){
   <div class="tag">Task ${x.task} · ${esc(x.cat)}${x.kind?" · "+esc(x.kind):""}</div>
   <h2>${esc(x.title)}</h2>
   <div class="prompt"><span class="lb">Prompt</span>${esc(x.prompt)}</div>
-  ${x.img?`<div class="fig"><img src="/_blob/${esc(x.img)}" alt="Chart for this Task 1 prompt" loading="lazy"></div>`:""}${x.table?tableHTML(x.table):""}
+  ${x.img?`<div class="fig"><img src="images/${esc(x.img)}.png" alt="Chart for this Task 1 prompt" loading="lazy"></div>`:""}${x.table?tableHTML(x.table):""}
   ${x.samples.length>1?`<div class="stabs">${x.samples.map((_,j)=>`<button data-s="${j}" aria-pressed="${j===si}">Sample ${j+1}</button>`).join("")}</div>`:""}
   <div class="sh"><h3>Sample essay</h3><span class="tag">${words} words · tap a highlighted phrase to see its meaning</span></div>
   <div class="essay">${s.paras.map(p=>`<p>${hl(p,s.vocab)}</p>`).join("")}</div>
