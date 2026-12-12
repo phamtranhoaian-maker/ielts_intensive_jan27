@@ -265,7 +265,7 @@
   }
 
   window.AUTH = {
-    ready, get, signOut, shortName,
+    ready, get, signOut, shortName, token,
     profile: () => profile,
     isAdmin: () => !!profile && profile.role === "admin",
   };

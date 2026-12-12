@@ -32,7 +32,7 @@ select,input[type=search]{min-height:44px;border:1px solid var(--line);border-ra
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .chip{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:40px;padding:0 14px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
 .tab{min-height:60px;padding:0 6px;font:700 clamp(17px,4vw,26px) Lexend,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px}
 .tab[aria-selected=true]{background:var(--band);border-color:var(--blue);color:var(--bandink)}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px}
@@ -139,7 +139,7 @@ mark.hot{outline:2px solid var(--red)}
 .pn button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 </style>
 <main class="wrap">
-  <div class="tabs" role="tablist" aria-label="Skill"><button class="tab" role="tab" id="tW" aria-selected="true">Writing</button><button class="tab" role="tab" id="tS" aria-selected="false">Speaking</button><button class="tab" role="tab" id="tP" aria-selected="false">Lộ trình</button></div>
+  <div class="tabs" role="tablist" aria-label="Skill"><button class="tab" role="tab" id="tW" aria-selected="true">Writing</button><button class="tab" role="tab" id="tS" aria-selected="false">Speaking</button><button class="tab" role="tab" id="tP" aria-selected="false">Lộ trình</button><button class="tab" role="tab" id="tR" aria-selected="false">Recap</button></div>
   <section id="writing">
     <div id="fc">
       <div class="mode" role="group" aria-label="Section"><button id="mP" aria-pressed="true">Practice Prompts</button><button id="mS" aria-pressed="false">Sample Essays</button></div>
@@ -192,6 +192,7 @@ mark.hot{outline:2px solid var(--red)}
     <div id="weeks"></div>
     <div class="exam">24/1/2027: THI<small>Chúc Đông Nhi thi thật tốt!</small></div>
   </section>
+  <section id="recap" hidden></section>
   <section id="speaking" hidden>
     <div id="sp">
       <div class="mode m3" role="group" aria-label="Speaking section"><button data-m="prac" aria-pressed="true">Practice Questions</button><button data-m="samp" aria-pressed="false">Sample Answers</button><button data-m="voc" aria-pressed="false">Topic Vocabulary</button></div>
@@ -206,8 +207,10 @@ mark.hot{outline:2px solid var(--red)}
 </main>
 <div id="tip" role="status"><button id="tipX" aria-label="Close">✕</button><div id="tipC"></div></div>
 <footer>Sự học như con thuyền trôi trên dòng ngược nước, không tiến ắt sẽ lùi</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="lib/supabase.min.js"></script>
 <script src="auth.js"></script>
+<script src="lib/purify.min.js"></script>
+<script src="recap.js"></script>
 
 <script>
 {
@@ -215,7 +218,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let FC=null,task=1,cat="All",mode="prompts",skill="W";
 const D=$("detail"),FS=$("fc"),HRE=/^#w-(q[0-9-]+)$/;
-function setSkill(k){skill=k;$("tW").setAttribute("aria-selected",k==="W");$("tS").setAttribute("aria-selected",k==="S");$("tP").setAttribute("aria-selected",k==="P");$("writing").hidden=k!=="W";$("speaking").hidden=k!=="S";$("plan").hidden=k!=="P"}
+function setSkill(k){skill=k;$("tW").setAttribute("aria-selected",k==="W");$("tS").setAttribute("aria-selected",k==="S");$("tP").setAttribute("aria-selected",k==="P");$("tR").setAttribute("aria-selected",k==="R");$("writing").hidden=k!=="W";$("speaking").hidden=k!=="S";$("plan").hidden=k!=="P";$("recap").hidden=k!=="R"}
+$("tR").onclick=()=>{if(HRE.test(location.hash))history.pushState(null,"",location.pathname+location.search);D.style.display="none";FS.style.display="block";setSkill("R");if(window.RECAP)RECAP.show()};
 $("tW").onclick=()=>{setSkill("W")};$("tP").onclick=()=>{if(HRE.test(location.hash))history.pushState(null,"",location.pathname+location.search);D.style.display="none";FS.style.display="block";setSkill("P")};$("tS").onclick=()=>{if(HRE.test(location.hash))history.pushState(null,"",location.pathname+location.search);D.style.display="none";FS.style.display="block";setSkill("S")};
 function setMode(m){mode=m;$("mP").setAttribute("aria-pressed",m==="prompts");$("mS").setAttribute("aria-pressed",m==="samples");$("fcH").textContent=m==="prompts"?"Practice Prompts":"Sample Essays";groups()}
 $("mP").onclick=()=>setMode("prompts");$("mS").onclick=()=>setMode("samples");
