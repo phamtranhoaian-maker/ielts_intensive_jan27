@@ -34,6 +34,13 @@
 .rc-prev{margin-top:14px;border:2px dashed var(--line);border-radius:14px;padding:12px;max-height:60vh;overflow:auto;background:var(--bg)}
 .rc-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .rc-title{background:var(--band);color:var(--bandink);border-radius:16px;padding:16px 20px;margin-bottom:16px}
+.rc-files{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.rc-files h3{font:700 18px Lexend,sans-serif;margin:0}
+.rc-flist{display:grid;gap:8px;margin-top:10px}
+.rc-file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.rc-file .i{font-size:24px;flex:none}.rc-file .n{flex:1;font-weight:600;overflow-wrap:anywhere}.rc-file .n small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.rc-file button{flex:none;min-height:38px;padding:0 14px;font-size:15px}
+.rc-attach{display:inline-flex;align-items:center;margin-top:12px;min-height:44px;padding:0 16px;border:2px dashed var(--blue);border-radius:10px;color:var(--blue);font-weight:600;cursor:pointer}
 .rc-title .d{font-size:14px;font-weight:600;opacity:.85}.rc-title h2{font-size:clamp(22px,4vw,30px);margin-top:4px}
 /* ---- Nội dung recap (chuyển từ Word) ---- */
 .rc-doc{font-size:16px;line-height:1.65}
@@ -178,9 +185,30 @@
     return r.value;
   }
 
+  /* ---------- Tài liệu đính kèm (PDF, Word, hình…) ---------- */
+  const MAX_FILE = 3 * 1024 * 1024; // 3 MB mỗi file
+  const icon = n => (/\.pdf$/i.test(n) ? "📕" : /\.(docx?|odt)$/i.test(n) ? "📘" : /\.(pptx?|key)$/i.test(n) ? "📙" : /\.(png|jpe?g|gif|webp|heic)$/i.test(n) ? "🖼" : /\.(mp3|m4a|wav)$/i.test(n) ? "🎧" : "📄");
+  const size = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+  function b64(buf) {
+    const u = new Uint8Array(buf); let s = "";
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function attach(id, file) {
+    if (file.size > MAX_FILE) throw new Error(`"${file.name}" lớn hơn 3 MB. Cô nén file (ví dụ dùng ilovepdf.com → Compress) rồi thử lại.`);
+    await call("POST", "", { action: "attach", id, name: file.name, type: file.type || "application/octet-stream", data: b64(await file.arrayBuffer()) });
+  }
+  async function openFile(id, path) {
+    const w = window.open("", "_blank"); // mở tab ngay khi bấm để trình duyệt không chặn
+    try {
+      const { url } = await call("GET", "?id=" + encodeURIComponent(id) + "&file=" + encodeURIComponent(path));
+      if (w) w.location = url; else location.href = url;
+    } catch (e) { if (w) w.close(); alert(e.message); }
+  }
+
   /* ---------- Các màn hình ---------- */
   function shell(inner) {
-    sec.innerHTML = `<div class="rc-head"><div><h2>Recap buổi học</h2><p>Sửa lỗi, bài mẫu và từ vựng sau mỗi buổi. Bấm vào một buổi để xem.</p></div>${AUTH.isAdmin() ? '<button class="rc-btn" id="rcAdd">+ Thêm recap</button>' : ""}</div><div id="rcForm"></div>${inner}`;
+    sec.innerHTML = `<div class="rc-head"><div><h2>Recap buổi học</h2><p>Sửa lỗi, bài mẫu, từ vựng và tài liệu của mỗi buổi. Bấm vào một buổi để xem.</p></div>${AUTH.isAdmin() ? '<button class="rc-btn" id="rcAdd">+ Thêm buổi học</button>' : ""}</div><div id="rcForm"></div>${inner}`;
     const add = document.getElementById("rcAdd");
     if (add) add.onclick = () => form();
   }
@@ -195,19 +223,19 @@
       return;
     }
     if (!list.length) {
-      box.innerHTML = `<div class="empty">Chưa có recap nào.${AUTH.isAdmin() ? " Cô bấm <b>+ Thêm recap</b> để tải file Word của buổi học lên." : ""}</div>`;
+      box.innerHTML = `<div class="empty">Chưa có buổi học nào.${AUTH.isAdmin() ? " Cô bấm <b>+ Thêm buổi học</b> để tải recap và tài liệu lên." : ""}</div>`;
       return;
     }
     box.innerHTML = list.map(r => {
-      const p = parts(r.lesson_date);
-      return `<div class="rc-item" role="button" tabindex="0" data-id="${esc(r.id)}"><div class="rc-date"><b>${esc(p.dm)}</b><span>${esc(p.wd)}</span></div><div class="t">${esc(r.title || "Recap buổi học")}<small>${esc(p.full)}</small></div>${AUTH.isAdmin() ? `<button class="rc-del" data-del="${esc(r.id)}">Xoá</button>` : ""}</div>`;
+      const p = parts(r.lesson_date), n = (r.files || []).length;
+      return `<div class="rc-item" role="button" tabindex="0" data-id="${esc(r.id)}"><div class="rc-date"><b>${esc(p.dm)}</b><span>${esc(p.wd)}</span></div><div class="t">${esc(r.title || "Recap buổi học")}<small>${esc(p.full)}${n ? ` · 📎 ${n} tài liệu` : ""}</small></div>${AUTH.isAdmin() ? `<button class="rc-del" data-del="${esc(r.id)}">Xoá</button>` : ""}</div>`;
     }).join("");
     box.onclick = async e => {
       const del = e.target.closest("[data-del]");
       if (del) {
         e.stopPropagation();
         const r = list.find(x => x.id === del.dataset.del);
-        if (!confirm(`Xoá recap buổi ${parts(r.lesson_date).dm} "${r.title}"? Không thể hoàn tác.`)) return;
+        if (!confirm(`Xoá cả buổi ${parts(r.lesson_date).dm} "${r.title}" (recap và tài liệu đính kèm)? Không thể hoàn tác.`)) return;
         try { await call("POST", "", { action: "delete", id: r.id }); showList(); } catch (err) { alert(err.message); }
         return;
       }
@@ -217,17 +245,44 @@
     box.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.id) { e.preventDefault(); open(e.target.dataset.id); } };
   }
 
+  function filesBox(r) {
+    const files = r.files || [], admin = AUTH.isAdmin();
+    if (!files.length && !admin) return "";
+    return `<div class="rc-files"><h3>📎 Tài liệu buổi học</h3>
+      ${files.length ? `<div class="rc-flist">${files.map(f => `<div class="rc-file"><span class="i">${icon(f.name)}</span><span class="n">${esc(f.name)}<small>${esc(size(f.size || 0))}</small></span><button class="rc-btn" data-open="${esc(f.path)}">Mở</button>${admin ? `<button class="rc-del" data-rm="${esc(f.path)}" data-name="${esc(f.name)}">Xoá</button>` : ""}</div>`).join("")}</div>` : `<p class="tag" style="margin:6px 0 0">Chưa có tài liệu nào.</p>`}
+      ${admin ? `<label class="rc-attach">+ Đính kèm file (PDF, Word, PowerPoint, hình…)<input type="file" id="rcAtt" multiple hidden></label><p class="rc-msg" id="rcAttMsg" hidden></p>` : ""}</div>`;
+  }
+
   async function open(id) {
     sec.innerHTML = `<p class="tag">Đang tải…</p>`;
     try {
       const r = await call("GET", "?id=" + encodeURIComponent(id));
       const p = parts(r.lesson_date);
-      sec.innerHTML = `<div class="rc-top"><button class="rc-ghost" id="rcBack">← Tất cả buổi học</button><button class="rc-ghost" id="rcPrint">🖨 In / Lưu PDF</button></div>
-        <div class="rc-title"><div class="d">${esc(p.full)}</div><h2>${esc(r.title || "Recap buổi học")}</h2></div><article id="rcDoc"></article>
+      sec.innerHTML = `<div class="rc-top"><button class="rc-ghost" id="rcBack">← Tất cả buổi học</button>${r.html ? '<button class="rc-ghost" id="rcPrint">🖨 In / Lưu PDF</button>' : ""}</div>
+        <div class="rc-title"><div class="d">${esc(p.full)}</div><h2>${esc(r.title || "Recap buổi học")}</h2></div>${filesBox(r)}<article id="rcDoc"></article>
         <div style="margin-top:20px"><button class="rc-ghost" id="rcBack2">← Tất cả buổi học</button></div>`;
-      render(document.getElementById("rcDoc"), r.html);
+      if (r.html) render(document.getElementById("rcDoc"), r.html);
       document.getElementById("rcBack").onclick = document.getElementById("rcBack2").onclick = () => { showList(); sec.scrollIntoView({ block: "start" }); };
-      document.getElementById("rcPrint").onclick = () => print();
+      const pr = document.getElementById("rcPrint");
+      if (pr) pr.onclick = () => print();
+      const fb = sec.querySelector(".rc-files");
+      if (fb) fb.onclick = async e => {
+        const o = e.target.closest("[data-open]"), rm = e.target.closest("[data-rm]");
+        if (o) return openFile(r.id, o.dataset.open);
+        if (rm) {
+          if (!confirm(`Xoá tài liệu "${rm.dataset.name}"?`)) return;
+          try { await call("POST", "", { action: "detach", id: r.id, path: rm.dataset.rm }); open(r.id); } catch (err) { alert(err.message); }
+        }
+      };
+      const att = document.getElementById("rcAtt");
+      if (att) att.onchange = async () => {
+        const m = document.getElementById("rcAttMsg"), fs = [...att.files];
+        const say = (ok, t) => { m.hidden = false; m.className = "rc-msg " + (ok ? "ok" : "err"); m.textContent = t; };
+        try {
+          for (let i = 0; i < fs.length; i++) { say(true, `Đang tải lên ${i + 1}/${fs.length}: ${fs[i].name}…`); await attach(r.id, fs[i]); }
+          open(r.id);
+        } catch (err) { say(false, err.message); }
+      };
       sec.scrollIntoView({ block: "start" });
     } catch (e) {
       sec.innerHTML = `<p class="rc-msg err">${esc(e.message)}</p><button class="rc-ghost" id="rcBack">← Tất cả buổi học</button>`;
@@ -238,42 +293,53 @@
   function form() {
     const f = document.getElementById("rcForm");
     if (f.innerHTML) { f.innerHTML = ""; return; }
-    f.innerHTML = `<form class="rc-form" id="rcF"><h3>Thêm recap buổi học</h3>
-      <p class="tag" style="margin:0">Chọn ngày, đặt tên và chọn file Word (.docx). Trang sẽ hiện bản xem trước trước khi lưu.</p>
+    f.innerHTML = `<form class="rc-form" id="rcF"><h3>Thêm buổi học</h3>
+      <p class="tag" style="margin:0">Chọn ngày, đặt tên, rồi chọn file recap Word và/hoặc tài liệu đính kèm. Cần ít nhất một file.</p>
       <div class="row"><label>Ngày học<input type="date" name="d" required value="${today()}"></label>
       <label>Tên buổi học<input name="t" required maxlength="200" placeholder="ví dụ: Speaking Part 1 & 2 – Đông Nhi"></label></div>
-      <label>File recap (.docx)<input type="file" name="f" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="rc-btn" id="rcSave" disabled>Lưu recap</button><button type="button" class="rc-ghost" id="rcCancel">Huỷ</button></div>
+      <label>File recap Word (.docx) <span class="tag">(không bắt buộc, sẽ hiện thành trang đẹp)</span><input type="file" name="f" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+      <label>Tài liệu đính kèm <span class="tag">(không bắt buộc: PDF, Word, hình…, tối đa 3 MB mỗi file)</span><input type="file" name="a" multiple></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="rc-btn" id="rcSave">Lưu buổi học</button><button type="button" class="rc-ghost" id="rcCancel">Huỷ</button></div>
       <p class="rc-msg" id="rcMsg" hidden></p><div id="rcPrevWrap" hidden><p class="rc-sub" style="margin-top:14px;font:700 13px Lexend,sans-serif;color:var(--soft)">XEM TRƯỚC</p><div class="rc-prev" id="rcPrev"></div></div></form>`;
     const F = document.getElementById("rcF"), msg = document.getElementById("rcMsg"), save = document.getElementById("rcSave");
     const say = (ok, m) => { msg.hidden = false; msg.className = "rc-msg " + (ok ? "ok" : "err"); msg.textContent = m; };
-    let html = "";
+    let html = "", reading = false;
     document.getElementById("rcCancel").onclick = () => (f.innerHTML = "");
     F.f.onchange = async () => {
-      html = ""; save.disabled = true; document.getElementById("rcPrevWrap").hidden = true;
+      html = ""; document.getElementById("rcPrevWrap").hidden = true;
       const file = F.f.files[0];
       if (!file) return;
-      if (!/\.docx$/i.test(file.name)) return say(false, "Cô chọn file Word đuôi .docx nhé (file .doc cũ hoặc PDF chưa hỗ trợ).");
+      if (!/\.docx$/i.test(file.name)) { F.f.value = ""; return say(false, "Ô này chỉ nhận file Word đuôi .docx. File PDF thì cô chọn ở ô Tài liệu đính kèm bên dưới."); }
       if (!F.t.value.trim()) F.t.value = file.name.replace(/\.docx$/i, "");
-      say(true, "Đang đọc file…");
+      reading = true; say(true, "Đang đọc file…");
       try {
         html = await docxToHtml(await file.arrayBuffer());
         if (!html.trim()) throw new Error("File không có nội dung.");
         render(document.getElementById("rcPrev"), html);
         document.getElementById("rcPrevWrap").hidden = false;
-        save.disabled = false;
-        say(true, "Đã đọc xong. Cô xem bản xem trước bên dưới rồi bấm Lưu recap.");
-      } catch (e) { say(false, e.message || "Không đọc được file này."); }
+        say(true, "Đã đọc xong. Cô xem bản xem trước bên dưới rồi bấm Lưu buổi học.");
+      } catch (e) { html = ""; say(false, e.message || "Không đọc được file này."); }
+      reading = false;
     };
+    F.a.onchange = () => { if (!F.t.value.trim() && F.a.files[0]) F.t.value = F.a.files[0].name.replace(/\.[^.]+$/, ""); };
     F.onsubmit = async e => {
       e.preventDefault();
-      if (!html) return;
+      if (reading) return;
+      const atts = [...F.a.files];
+      if (!html && !atts.length) return say(false, "Cô chọn ít nhất một file: recap Word hoặc tài liệu đính kèm.");
+      const big = atts.find(x => x.size > MAX_FILE);
+      if (big) return say(false, `"${big.name}" lớn hơn 3 MB. Cô nén file rồi thử lại.`);
       save.disabled = true; say(true, "Đang lưu…");
+      let id = null;
       try {
-        await call("POST", "", { action: "create", lesson_date: F.d.value, title: F.t.value.trim(), html: clean(html) });
+        id = (await call("POST", "", { action: "create", lesson_date: F.d.value, title: F.t.value.trim(), html: html ? clean(html) : "" })).id;
+        for (let i = 0; i < atts.length; i++) { say(true, `Đang tải lên ${i + 1}/${atts.length}: ${atts[i].name}…`); await attach(id, atts[i]); }
         f.innerHTML = "";
-        showList();
-      } catch (err) { say(false, err.message); save.disabled = false; }
+        open(id);
+      } catch (err) {
+        say(false, err.message + (id ? " (Buổi học đã được tạo; cô mở buổi đó để đính kèm lại file.)" : ""));
+        save.disabled = false;
+      }
     };
     F.t.focus();
   }

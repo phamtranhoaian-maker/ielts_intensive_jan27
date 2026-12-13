@@ -41,6 +41,8 @@ create policy "read own profile" on public.profiles
 revoke all on public.profiles from anon;
 revoke insert, update, delete on public.profiles from authenticated;
 grant select on public.profiles to authenticated;
+-- Máy chủ trang web (khoá dịch vụ) cần quyền này cho trang Quản lý tài khoản.
+grant select, insert, update, delete on public.profiles to service_role;
 
 -- Tạo profile cho các tài khoản đã có sẵn (nếu có).
 insert into public.profiles (id, email)
