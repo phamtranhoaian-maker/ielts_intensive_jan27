@@ -6,17 +6,26 @@
 <title>IELTS Intensive – cô An</title>
 <meta name="claude:search" content="Trang học IELTS Writing của một lớp luyện thi cấp tốc: danh sách đề luyện Task 1 và Task 2 chia theo dạng bài và chủ đề, cùng bài mẫu có tô sáng từ vựng kèm giải thích Anh – Việt; có lộ trình học 6 tuần theo từng buổi; phần Speaking có đề luyện Part 1–3, câu trả lời mẫu kèm bản dịch và kho thành ngữ theo chủ đề. Giao diện tông xanh biển pastel, có mục Writing và Speaking.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4fafd,#0d1f2b);--ink:light-dark(#12324a,#e3f1f9);--soft:light-dark(#4f6b80,#9dbcd0);--blue:light-dark(#2e7fb3,#5fb0e0);--btn:light-dark(#2e7fb3,#3d8fc4);--band:light-dark(#bfe3f5,#173a52);--bandink:light-dark(#12324a,#e3f1f9);--red:#e8665c;--line:light-dark(#cfe6f2,#24475e);--card:light-dark(#ffffff,#132b3b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ===== DESIGN TOKENS – giống trang g9advanced. Đổi màu cả trang tại đây. ===== */
+:root{color-scheme:light;
+  --c-blue:#1F5FAE;   /* xanh biển: màu chính */
+  --c-blue-ink:#184C8C;
+  --c-pastel:#BCD7F5; /* xanh pastel: điểm nhấn */
+  --c-tint:#E7F0FB;   /* xanh rất nhạt: nền nhãn, ô nổi bật */
+  --c-navy:#0E2240;   /* khối tối */
+  --bg:#F5F7FB;--ink:#111827;--soft:#5B6475;--blue:var(--c-blue);--btn:var(--c-blue);--band:var(--c-tint);--bandink:var(--c-navy);--red:#C8364A;--line:#E3E8F0;--card:#FFFFFF;
+  --r:12px;--r-lg:18px;--shadow-sm:0 2px 8px rgba(15,34,64,.07);--shadow:0 10px 30px rgba(15,34,64,.10);--shadow-lg:0 18px 44px rgba(15,34,64,.14);--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Lexend,"Be Vietnam Pro",sans-serif;line-height:1.1;margin:0}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:"Be Vietnam Pro",sans-serif;font-weight:800;line-height:1.12;letter-spacing:-.025em;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+@media(max-width:600px){.wrap{padding:0 16px}}
 button,select,input{font:inherit;font-size:16px}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:600}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{cursor:pointer;min-height:44px;border-radius:var(--r);border:0;padding:0 18px;font-weight:600;transition:background .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease),box-shadow .15s var(--ease)}
+:focus-visible{outline:3px solid var(--c-blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -33,7 +42,7 @@ select,input[type=search]{min-height:44px;border:1px solid var(--line);border-ra
 .chip{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:40px;padding:0 14px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.tab{min-height:60px;padding:0 6px;font:700 clamp(17px,4vw,26px) Lexend,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px}
+.tab{min-height:60px;padding:0 6px;font:700 clamp(17px,4vw,26px) "Be Vietnam Pro",sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px}
 .tab[aria-selected=true]{background:var(--band);border-color:var(--blue);color:var(--bandink)}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px}
 .mode button{background:transparent;color:var(--ink);min-height:48px;font-size:17px}
@@ -41,7 +50,7 @@ select,input[type=search]{min-height:44px;border:1px solid var(--line);border-ra
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .plist li{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:12px 16px}
 .plist .pt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:4px}
-.plist .pt b{color:var(--blue);font:700 13px Lexend,sans-serif}
+.plist .pt b{color:var(--blue);font:700 13px "Be Vietnam Pro",sans-serif}
 .plist p{margin:0;font-size:16px;line-height:1.6}
 .plist details{margin-top:6px}
 .plist summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
@@ -50,11 +59,11 @@ select,input[type=search]{min-height:44px;border:1px solid var(--line);border-ra
 .empty{padding:40px 20px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:14px}
 .m3{grid-template-columns:repeat(3,minmax(0,1fr))}.m3 button{font-size:15px;padding:0 8px;line-height:1.2}
 .qset{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}
-.qset h3{font:700 18px Lexend,sans-serif;margin:0 0 8px;color:var(--ink)}
+.qset h3{font:700 18px "Be Vietnam Pro",sans-serif;margin:0 0 8px;color:var(--ink)}
 .qset ol,.qset ul{margin:0;padding-left:22px}.qset li{margin:4px 0}
 .cue{background:var(--band);color:var(--bandink);border-radius:14px;padding:14px 18px}
 #sdetail .cue b{display:none}
-.cue b{display:block;font:700 18px Lexend,sans-serif;margin-bottom:6px}
+.cue b{display:block;font:700 18px "Be Vietnam Pro",sans-serif;margin-bottom:6px}
 .cue ul{margin:4px 0 6px;padding-left:22px}
 .p3{margin-top:10px}.p3 b{font-size:14px;color:var(--blue)}
 .qa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}
@@ -63,7 +72,7 @@ select,input[type=search]{min-height:44px;border:1px solid var(--line);border-ra
 .qa details{margin-top:6px}.qa summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
 .qa details p{margin:4px 0 0;color:var(--soft);line-height:1.65}
 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.vi2{background:var(--card);border:1px solid var(--line);border-left:5px solid #f2d24b;border-radius:12px;padding:12px 14px}
+.vi2{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c-pastel);border-radius:12px;padding:12px 14px}
 .vi2 b{display:block;font-size:17px;margin-bottom:2px}.vi2 .m{font-size:15px}
 .vi2 dl{margin:8px 0 0;font-size:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px}.vi2 dt{font-weight:600;color:var(--soft)}.vi2 dd{margin:0}.vi2 .ex{font-style:italic}
 .more{display:block;margin:16px auto 0;background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -75,17 +84,17 @@ select,input[type=search]{min-height:44px;border:1px solid var(--line);border-ra
 .qz .qq{font-size:18px;font-weight:600;margin:6px 0 14px;line-height:1.5}
 .qz .opts{display:grid;gap:8px}
 .qz .opt{text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);font-weight:500;padding:10px 14px;line-height:1.4}
-.qz .opt.ok{background:light-dark(#dff5e6,#173a26);border-color:#2f9e5b}
-.qz .opt.no{background:light-dark(#fde4e2,#3d1d1d);border-color:var(--red)}
+.qz .opt.ok{background:#dff5e6;border-color:#2f9e5b}
+.qz .opt.no{background:#fde4e2;border-color:var(--red)}
 .qz .fb{margin-top:12px;font-weight:600;min-height:1.4em}
 .qz .nav{display:flex;gap:10px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
 .qz .nav button,.qbtn{background:var(--btn);color:#fff}
 .qbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}.qbar i{display:block;height:100%;background:var(--btn)}
-.score{font:700 44px Lexend,sans-serif;color:var(--blue)}
+.score{font:700 44px "Be Vietnam Pro",sans-serif;color:var(--blue)}
 .vtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-footer{background:var(--band);color:var(--bandink);text-align:center;padding:26px 20px;font-family:Lexend,sans-serif;font-size:17px}
+footer{background:var(--band);color:var(--bandink);text-align:center;padding:26px 20px;font-family:"Be Vietnam Pro",sans-serif;font-size:17px}
 </style>
-<header><div class="wrap"><div class="brand">LỚP TIẾNG ANH CÔ AN</div><h1>IELTS Intensive</h1></div></header>
+<header class="top"><div class="wrap"><a class="ibrand" href="#" aria-label="IELTS Intensive – trang chủ"><span class="mark" aria-hidden="true">AN</span><span class="bname"><b>IELTS INTENSIVE</b><span>ENGLISH WITH MS. AN</span></span></a></div></header>
 <style>
 
 .fchead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
@@ -100,7 +109,7 @@ footer{background:var(--band);color:var(--bandink);text-align:center;padding:26p
 .card{display:block;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:0;font-weight:400;text-decoration:none}
 .card:hover{border-color:var(--blue)}
 .card b{display:block;font:600 16px "Be Vietnam Pro",sans-serif;margin:4px 0 2px}
-.card .no{font:700 13px Lexend,sans-serif;color:var(--blue)}
+.card .no{font:700 13px "Be Vietnam Pro",sans-serif;color:var(--blue)}
 .card small{color:var(--soft);font-size:13px}
 #detail{display:none;margin-bottom:28px}
 .back{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-bottom:14px}
@@ -115,15 +124,15 @@ footer{background:var(--band);color:var(--bandink);text-align:center;padding:26p
 .tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left}
 .tbl th{background:var(--band);color:var(--bandink)}
 .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 0 8px;flex-wrap:wrap}
-.sh h3{font:700 22px Lexend,sans-serif;margin:0}
+.sh h3{font:700 22px "Be Vietnam Pro",sans-serif;margin:0}
 .essay p{margin:0 0 14px;font-size:17px;line-height:1.75;max-width:72ch}
-mark{background:light-dark(#fff0a3,#6b5a12);color:inherit;border-radius:4px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+mark{background:var(--c-tint);color:inherit;border-radius:4px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
 mark.hot{outline:2px solid var(--red)}
 .vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.vw{background:var(--card);border:1px solid var(--line);border-left:5px solid #f2d24b;border-radius:12px;padding:10px 14px;transition:background .3s}
+.vw{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c-pastel);border-radius:12px;padding:10px 14px;transition:background .3s}
 .vw b{display:block;font-size:16px}
 .vw span{color:var(--soft);font-size:15px}
-.vw.hot{background:light-dark(#fff8cc,#3d3412)}
+.vw.hot{background:var(--c-tint)}
 .stabs{display:flex;gap:8px;margin:22px 0 0;flex-wrap:wrap}
 .stabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:40px}
 .stabs button[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
@@ -139,6 +148,7 @@ mark.hot{outline:2px solid var(--red)}
 .pn button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 </style>
 <main class="wrap">
+  <section class="ihero"><span class="lab"><i></i>IELTS · Speaking &amp; Writing</span><h1>IELTS <em>Intensive</em><span>.</span></h1><p>Đề luyện, bài mẫu, từ vựng và recap từng buổi học. Chọn một mục để bắt đầu.</p></section>
   <div class="tabs" role="tablist" aria-label="Skill"><button class="tab" role="tab" id="tW" aria-selected="true">Writing</button><button class="tab" role="tab" id="tS" aria-selected="false">Speaking</button><button class="tab" role="tab" id="tP" aria-selected="false">Lộ trình</button><button class="tab" role="tab" id="tR" aria-selected="false">Recap</button></div>
   <section id="writing">
     <div id="fc">
@@ -157,7 +167,7 @@ mark.hot{outline:2px solid var(--red)}
 .ph h2{font-size:clamp(22px,4vw,30px)}
 .ph p{margin:6px 0 0;color:var(--soft)}
 .cd{text-align:center;background:var(--band);color:var(--bandink);border-radius:14px;padding:10px 16px}
-.cd b{display:block;font:700 40px/1 Lexend,sans-serif}
+.cd b{display:block;font:700 40px/1 "Be Vietnam Pro",sans-serif}
 .cd span{font-size:13px;font-weight:600}
 .pbar{grid-column:1/-1}.pbar .qbar{height:10px}
 .pbar small{color:var(--soft);font-size:13px}
@@ -165,23 +175,23 @@ mark.hot{outline:2px solid var(--red)}
 .wk.now{border:2px solid var(--blue);box-shadow:0 4px 16px rgba(46,127,179,.15)}
 .wk.done{opacity:.7}
 .wkh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px;background:var(--band);color:var(--bandink)}
-.wkh b{font:700 18px Lexend,sans-serif}
+.wkh b{font:700 18px "Be Vietnam Pro",sans-serif}
 .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--btn);color:#fff}
 .ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .se{padding:14px 18px;border-top:1px solid var(--line)}
 .se h4{margin:0 0 6px;font:700 15px "Be Vietnam Pro",sans-serif;display:flex;gap:8px;align-items:center}
-.se h4 i{font-style:normal;font:700 12px Lexend,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--soft)}
-.se.sk h4{color:#c2671b}.se.wr h4{color:var(--blue)}
+.se h4 i{font-style:normal;font:700 12px "Be Vietnam Pro",sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--soft)}
+.se.sk h4{color:var(--c-navy)}.se.wr h4{color:var(--blue)}
 .se ul{margin:0;padding-left:20px}.se li{margin:3px 0;line-height:1.5}
 .se a{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--blue)}
-.hw{border-top:1px dashed var(--line);padding:14px 18px;background:light-dark(#fbfdff,#102633)}
-.hw h4{margin:0 0 8px;font:700 16px Lexend,sans-serif;color:#c2671b}
+.hw{border-top:1px dashed var(--line);padding:14px 18px;background:#fbfdff}
+.hw h4{margin:0 0 8px;font:700 16px "Be Vietnam Pro",sans-serif;color:var(--c-navy)}
 .hw h5{margin:12px 0 4px;font:700 14px "Be Vietnam Pro",sans-serif}
 .hw ol{margin:0;padding-left:22px}.hw li{margin:3px 0;line-height:1.5}
 .hw .t{font-size:12px;font-weight:700;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .hw .note{font-size:14px;color:var(--soft);margin:4px 0 0}
 .hw a{color:var(--blue);font-weight:600}
-.exam{background:var(--btn);color:#fff;border-radius:16px;padding:18px;text-align:center;font:700 22px Lexend,sans-serif}
+.exam{background:var(--btn);color:#fff;border-radius:16px;padding:18px;text-align:center;font:700 22px "Be Vietnam Pro",sans-serif}
 .exam small{display:block;font:500 14px "Be Vietnam Pro",sans-serif;opacity:.9;margin-top:4px}
 </style>
     <div class="ph">
@@ -206,7 +216,67 @@ mark.hot{outline:2px solid var(--red)}
   </section>
 </main>
 <div id="tip" role="status"><button id="tipX" aria-label="Close">✕</button><div id="tipC"></div></div>
-<footer>Sự học như con thuyền trôi trên dòng ngược nước, không tiến ắt sẽ lùi</footer>
+<footer><div class="wrap"><q>Sự học như con thuyền trôi trên dòng ngược nước, không tiến ắt sẽ lùi.</q><span class="fl">IELTS Intensive · <b>English with Ms. An</b></span></div></footer>
+<style>
+/* ===== Giao diện hiện đại – đồng bộ với g9advanced ===== */
+body{background:var(--bg)}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding:0;background-image:none;color:var(--ink)}
+header.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.ibrand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+.mark{display:inline-block;font:800 28px/1 "Be Vietnam Pro",sans-serif;letter-spacing:-.03em;padding-bottom:3px;border-bottom:5px solid var(--c-blue)}
+.bname{display:flex;flex-direction:column;line-height:1.15}
+.bname b{font:700 16px "Be Vietnam Pro",sans-serif;letter-spacing:.01em}
+.bname span{font:600 10.5px "Be Vietnam Pro",sans-serif;letter-spacing:.14em;color:var(--soft);margin-top:3px}
+header.top .au-bar{margin:0 0 0 auto;padding:6px 0}
+header.top .au-bar span{font-size:14px}
+header.top .au-bar button{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+header.top .au-bar .au-ghost{background:#fff;border:1px solid var(--line)}
+header.top .au-bar .au-ghost:hover{background:var(--bg)}
+@media(max-width:520px){.bname span{display:none}.bname b{font-size:14px}header.top .au-bar span{display:none}}
+main{padding:26px 0 48px}
+.ihero{margin:0 0 22px}
+.ihero .lab{display:inline-flex;align-items:center;gap:8px;background:var(--c-tint);color:var(--c-blue-ink);padding:6px 12px;border-radius:999px;font:600 11.5px "Be Vietnam Pro",sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.ihero .lab i{width:8px;height:8px;border-radius:50%;background:var(--c-blue)}
+.ihero h1{font-size:clamp(38px,5.2vw,56px);line-height:1.08;margin:14px 0 8px}
+.ihero h1 em{font-style:normal;display:inline-block;color:#fff;background:var(--c-blue);padding:.02em .55em .08em .22em;clip-path:polygon(0 0,calc(100% - .38em) 0,100% 50%,calc(100% - .38em) 100%,0 100%);border-radius:6px 0 0 6px}
+.ihero p{margin:0;color:var(--soft);font-size:16px;max-width:60ch}
+.tabs{gap:12px;margin-bottom:24px}
+.tab{min-height:56px;font:700 18px "Be Vietnam Pro",sans-serif;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm)}
+.tab:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tab[aria-selected=true]{background:var(--c-blue);border-color:var(--c-blue);color:#fff;box-shadow:0 6px 18px rgba(31,95,174,.28)}
+.mode,.seg{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm)}
+.mode button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--c-blue);color:#fff;box-shadow:0 4px 12px rgba(31,95,174,.25)}
+.chip{border-radius:10px}.chip:hover{background:var(--c-tint)}
+.chip[aria-pressed=true]{background:var(--c-blue);border-color:var(--c-blue)}
+select,input[type=search]{background:#fff;border-radius:var(--r)}
+input[type=search]:focus{outline:none;border-color:var(--c-blue);box-shadow:0 0 0 3px var(--c-tint)}
+.plist li{border-left:4px solid var(--c-blue);border-radius:14px;transition:box-shadow .15s var(--ease)}
+.plist li:nth-child(even){border-left-color:var(--c-pastel)}
+.plist li:hover{box-shadow:var(--shadow-sm)}
+.card{border-radius:14px;transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:transparent}
+.back,.more,.pn button,.stabs button{border-radius:var(--r)}
+.back:hover,.more:hover,.pn button:hover{background:var(--bg)}
+.prompt{border-radius:var(--r-lg)}
+.fig{border-radius:var(--r-lg)}
+.qset,.qa,.tri,.qz,.wk,.ph,.tr{border-radius:var(--r-lg)}
+.exam{border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.empty{border:1.5px dashed #C9D2E0;border-radius:var(--r-lg);background:#fff}
+#tip{border-radius:var(--r-lg);box-shadow:var(--shadow-lg)}
+footer{background:var(--c-navy);color:#fff;text-align:left;padding:0;font:500 15px "Be Vietnam Pro",sans-serif}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
+footer q{font-size:16px;quotes:"“" "”"}
+footer .fl{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#a9b4c6}footer .fl b{color:var(--c-pastel);font-weight:600}
+/* đăng nhập + quản lý (auth.js) */
+.au-card{border-radius:var(--r-lg)!important}
+.au-login{box-shadow:var(--shadow);padding:28px!important}
+.au-login::before{content:"IELTS INTENSIVE";display:inline-block;font:600 11px "Be Vietnam Pro",sans-serif;letter-spacing:.1em;background:var(--c-tint);color:var(--c-blue-ink);padding:5px 10px;border-radius:999px;margin-bottom:12px}
+.au-btn,.rc-btn{box-shadow:0 4px 14px rgba(31,95,174,.25)}
+.au-btn:hover,.rc-btn:hover{background:var(--c-blue-ink)}
+.au-u{border-radius:var(--r)!important}
+.rc-item{border-radius:14px!important}.rc-item:hover{box-shadow:var(--shadow-sm)}
+.rc-files,.rc-form,.rc-title{border-radius:var(--r-lg)!important}
+</style>
 <script src="lib/supabase.min.js"></script>
 <script src="auth.js"></script>
 <script src="lib/purify.min.js"></script>

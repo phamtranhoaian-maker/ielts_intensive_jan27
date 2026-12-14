@@ -38,14 +38,14 @@
 .au-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .au-list{display:grid;gap:8px;margin-top:10px}
 .au-u{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
-.au-u b{font:600 16px Lexend,sans-serif}.au-u small{display:block;color:var(--soft);font-size:13px}
+.au-u b{font:600 16px "Be Vietnam Pro",sans-serif}.au-u small{display:block;color:var(--soft);font-size:13px}
 .au-u button{min-height:36px;padding:0 12px;font-size:14px}
 .au-role{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--band);color:var(--bandink);margin-left:6px}
 .au-role.a{background:var(--btn);color:#fff}
 .au-pins{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
 .au-pins th,.au-pins td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-.au-pins td.p{font:700 18px Lexend,sans-serif;letter-spacing:2px;color:var(--blue)}
-.au-area h3{font:700 20px Lexend,sans-serif;margin:0}`;
+.au-pins td.p{font:700 18px "Be Vietnam Pro",sans-serif;letter-spacing:2px;color:var(--blue)}
+.au-area h3{font:700 20px "Be Vietnam Pro",sans-serif;margin:0}`;
   document.head.appendChild(css);
 
   async function token() {

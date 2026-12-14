@@ -20,12 +20,12 @@
 .rc-item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:14px;padding:12px 16px;cursor:pointer;text-align:left;width:100%;color:var(--ink);min-height:72px;font-weight:400}
 .rc-item:hover{border-color:var(--blue)}
 .rc-date{flex:none;text-align:center;background:var(--band);color:var(--bandink);border-radius:12px;padding:6px 12px;min-width:74px}
-.rc-date b{display:block;font:700 24px/1.1 Lexend,sans-serif}.rc-date span{font-size:12px;font-weight:600}
+.rc-date b{display:block;font:700 24px/1.1 "Be Vietnam Pro",sans-serif}.rc-date span{font-size:12px;font-weight:600}
 .rc-item .t{flex:1;font:600 17px "Be Vietnam Pro",sans-serif}
 .rc-item .t small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 .rc-del{flex:none;min-height:36px;padding:0 12px;font-size:14px;background:var(--card);color:var(--red);border:1.5px solid var(--line)}
 .rc-form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
-.rc-form h3{font:700 20px Lexend,sans-serif;margin:0 0 6px}
+.rc-form h3{font:700 20px "Be Vietnam Pro",sans-serif;margin:0 0 6px}
 .rc-form label{display:block;font-weight:600;font-size:15px;margin-top:12px}
 .rc-form input{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 .rc-form .row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px}
@@ -35,7 +35,7 @@
 .rc-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .rc-title{background:var(--band);color:var(--bandink);border-radius:16px;padding:16px 20px;margin-bottom:16px}
 .rc-files{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
-.rc-files h3{font:700 18px Lexend,sans-serif;margin:0}
+.rc-files h3{font:700 18px "Be Vietnam Pro",sans-serif;margin:0}
 .rc-flist{display:grid;gap:8px;margin-top:10px}
 .rc-file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
 .rc-file .i{font-size:24px;flex:none}.rc-file .n{flex:1;font-weight:600;overflow-wrap:anywhere}.rc-file .n small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
@@ -51,20 +51,20 @@
 .rc-doc td,.rc-doc th{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
 .rc-doc tr:last-child td{border-bottom:0}
 .rc-doc td p{margin:0}
-.rc-doc .rc-band{background:var(--btn);color:#fff;border-radius:12px;padding:10px 16px;margin:26px 0 12px;font:700 20px Lexend,sans-serif;letter-spacing:.02em}
+.rc-doc .rc-band{background:var(--btn);color:#fff;border-radius:12px;padding:10px 16px;margin:26px 0 12px;font:700 20px "Be Vietnam Pro",sans-serif;letter-spacing:.02em}
 .rc-doc .rc-band:first-child{margin-top:0}
-.rc-doc .rc-q{font:700 19px Lexend,sans-serif;color:var(--blue);margin:22px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
-.rc-doc .rc-sub{font:700 13px Lexend,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:14px 0 6px}
+.rc-doc .rc-q{font:700 19px "Be Vietnam Pro",sans-serif;color:var(--blue);margin:22px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+.rc-doc .rc-sub{font:700 13px "Be Vietnam Pro",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:14px 0 6px}
 .rc-doc .rc-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
-.rc-doc .rc-model{background:light-dark(#eef7fc,#122d3f);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:12px 16px;margin:8px 0 12px;font-size:17px;line-height:1.75}
-.rc-doc .rc-tip{background:light-dark(#fff7dc,#3a3216);border-left:5px solid #f2d24b;border-radius:10px;padding:10px 14px;margin:10px 0}
-.rc-doc .rc-good{background:light-dark(#e6f6ec,#163626);border-left:5px solid #2f9e5b;border-radius:12px;padding:12px 16px;margin:10px 0}
+.rc-doc .rc-model{background:#eef7fc;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:12px 16px;margin:8px 0 12px;font-size:17px;line-height:1.75}
+.rc-doc .rc-tip{background:#E7F0FB;border-left:5px solid #BCD7F5;border-radius:10px;padding:10px 14px;margin:10px 0}
+.rc-doc .rc-good{background:#e6f6ec;border-left:5px solid #2f9e5b;border-radius:12px;padding:12px 16px;margin:10px 0}
 .rc-doc .rc-note{font-size:14px;color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
-.rc-doc .rc-big{font:700 clamp(26px,5vw,36px) Lexend,sans-serif;margin:0}
+.rc-doc .rc-big{font:700 clamp(26px,5vw,36px) "Be Vietnam Pro",sans-serif;margin:0}
 .rc-doc table.rc-err th{background:var(--band);color:var(--bandink);font-weight:700}
 .rc-doc table.rc-err th *{font-weight:700}
-.rc-doc table.rc-err tbody td:nth-child(1){color:light-dark(#a8443c,#f0a29b);width:32%}
-.rc-doc table.rc-err tbody td:nth-child(2){color:light-dark(#1f7a45,#7fd6a3);font-weight:600;width:34%}
+.rc-doc table.rc-err tbody td:nth-child(1){color:#a8443c;width:32%}
+.rc-doc table.rc-err tbody td:nth-child(2){color:#1f7a45;font-weight:600;width:34%}
 .rc-doc table.rc-err tbody td:nth-child(3){color:var(--soft);font-size:14px}
 .rc-doc table.rc-err tbody td *{font-weight:inherit}
 @media (max-width:640px){
@@ -300,7 +300,7 @@
       <label>File recap Word (.docx) <span class="tag">(không bắt buộc, sẽ hiện thành trang đẹp)</span><input type="file" name="f" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
       <label>Tài liệu đính kèm <span class="tag">(không bắt buộc: PDF, Word, hình…, tối đa 3 MB mỗi file)</span><input type="file" name="a" multiple></label>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="rc-btn" id="rcSave">Lưu buổi học</button><button type="button" class="rc-ghost" id="rcCancel">Huỷ</button></div>
-      <p class="rc-msg" id="rcMsg" hidden></p><div id="rcPrevWrap" hidden><p class="rc-sub" style="margin-top:14px;font:700 13px Lexend,sans-serif;color:var(--soft)">XEM TRƯỚC</p><div class="rc-prev" id="rcPrev"></div></div></form>`;
+      <p class="rc-msg" id="rcMsg" hidden></p><div id="rcPrevWrap" hidden><p class="rc-sub" style="margin-top:14px;font:700 13px "Be Vietnam Pro",sans-serif;color:var(--soft)">XEM TRƯỚC</p><div class="rc-prev" id="rcPrev"></div></div></form>`;
     const F = document.getElementById("rcF"), msg = document.getElementById("rcMsg"), save = document.getElementById("rcSave");
     const say = (ok, m) => { msg.hidden = false; msg.className = "rc-msg " + (ok ? "ok" : "err"); msg.textContent = m; };
     let html = "", reading = false;
