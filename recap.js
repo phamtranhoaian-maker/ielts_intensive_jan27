@@ -115,6 +115,19 @@
   const allBold = el => { const t = txt(el); if (!t) return false; let b = ""; el.querySelectorAll("strong,b").forEach(s => (b += s.textContent)); return b.replace(/\s+/g, " ").trim().length >= t.length * 0.9; };
 
   function decorate(root) {
+    // Run đánh dấu đoạn (căn giữa, nền đoạn / nền ô bảng) → áp vào đoạn hoặc ô rồi bỏ.
+    root.querySelectorAll("span.zp").forEach(m => {
+      const p = m.closest("p,h1,h2,h3,h4,h5,h6,li"), cell = m.closest("td,th");
+      m.classList.forEach(c => {
+        let x;
+        if ((x = /^za-(center|right)$/.exec(c)) && p) p.style.textAlign = x[1];
+        if ((x = /^zf-([0-9A-F]{6})$/.exec(c))) {
+          if (cell) cell.style.background = "#" + x[1];
+          else if (p) { p.style.background = "#" + x[1]; p.style.padding = "6px 12px"; p.style.borderRadius = "8px"; }
+        }
+      });
+      m.remove();
+    });
     // Bảng 1 ô (khung trang trí trong Word) → khung bình thường.
     root.querySelectorAll("table").forEach(tb => {
       const cells = tb.querySelectorAll("td,th");
@@ -167,6 +180,18 @@
       }
     });
     root.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+    // Màu chữ / nền chữ từ Word.
+    const lum = h => { const n = parseInt(h, 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+    const darkBg = el => { for (let a = el; a && a !== root.parentNode; a = a.parentElement) { const m = /^#([0-9A-F]{6})$/i.exec(a.dataset.bg || ""); if (m) return lum(m[1]) < 0.55; } return false; };
+    root.querySelectorAll("td[style],th[style],p[style],h1[style],h2[style],h3[style],h4[style],h5[style],h6[style],li[style]").forEach(c => { const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(c.style.background); if (m) c.dataset.bg = "#" + [m[1], m[2], m[3]].map(v => (+v).toString(16).padStart(2, "0")).join("").toUpperCase(); });
+    root.querySelectorAll("span[class*='zb-']").forEach(s => s.classList.forEach(c => { const x = /^zb-([0-9A-F]{6})$/.exec(c); if (x) { s.style.background = "#" + x[1]; s.style.borderRadius = "3px"; s.style.padding = "0 2px"; s.dataset.bg = "#" + x[1]; } }));
+    root.querySelectorAll("span[class*='zc-']").forEach(s => s.classList.forEach(c => {
+      const x = /^zc-([0-9A-F]{6})$/.exec(c);
+      if (!x) return;
+      // Chữ trắng/rất nhạt chỉ giữ khi nằm trên nền tối, để không bị "tàng hình".
+      if (lum(x[1]) > 0.8 && !darkBg(s)) return;
+      s.style.color = "#" + x[1];
+    }));
   }
 
   function render(el, html) {
@@ -185,11 +210,134 @@
     });
   }
   // Mammoth mặc định bỏ highlight và gạch chân của Word → giữ lại bằng styleMap.
+  // (Highlight "white"/"none" không có trong danh sách nên được bỏ qua.)
   const HL = ["yellow", "green", "cyan", "magenta", "red", "blue", "lightGray", "darkYellow", "darkGreen", "darkCyan", "darkMagenta", "darkRed", "darkBlue", "darkGray"];
-  const HL_MAP = HL.map(c => `highlight[color='${c}'] => mark.hl-${c.toLowerCase()}:fresh`).concat(["highlight => mark.hl-yellow:fresh", "u => u"]);
+  const HL_MAP = HL.map(c => `highlight[color='${c}'] => mark.hl-${c.toLowerCase()}:fresh`).concat(["u => u", "p[style-name='Title'] => h1:fresh"]);
+
+  /* Mammoth cũng bỏ màu chữ, nền chữ, nền ô bảng và căn giữa. Trước khi đọc, ta sửa
+     word/document.xml: mỗi run có màu được gắn một "character style" riêng (zr…), mỗi đoạn
+     căn giữa / có nền được thêm một run đánh dấu (zp…). styleMap biến chúng thành class,
+     rồi decorate() đổi class thành màu thật. */
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const kid = (el, n) => { for (let c = el && el.firstElementChild; c; c = c.nextElementSibling) if (c.localName === n && c.namespaceURI === W) return c; return null; };
+  const wval = (el, a = "val") => (el ? el.getAttributeNS(W, a) || el.getAttribute("w:" + a) : null);
+  const hex = v => (v && /^[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : null);
+
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function unzip(buf) {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf);
+    let e = u8.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("not a zip");
+    const n = dv.getUint16(e + 10, true), out = [];
+    let p = dv.getUint32(e + 16, true);
+    for (let i = 0; i < n; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("bad zip");
+      const fl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      const nameBytes = u8.slice(p + 46, p + 46 + fl), csize = dv.getUint32(p + 20, true);
+      const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+      out.push({ name: new TextDecoder().decode(nameBytes), nameBytes, method: dv.getUint16(p + 10, true), crc: dv.getUint32(p + 16, true), csize, usize: dv.getUint32(p + 24, true), data: u8.slice(ds, ds + csize) });
+      p += 46 + fl + xl + cl;
+    }
+    return out;
+  }
+  async function inflate(e) {
+    if (e.method === 0) return e.data;
+    const s = new Blob([e.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  function zip(entries) {
+    const parts = [], cen = []; let off = 0;
+    for (const e of entries) {
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, e.method, true);
+      h.setUint32(14, e.crc, true); h.setUint32(18, e.csize, true); h.setUint32(22, e.usize, true); h.setUint16(26, e.nameBytes.length, true);
+      parts.push(h.buffer, e.nameBytes, e.data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(10, e.method, true);
+      c.setUint32(16, e.crc, true); c.setUint32(20, e.csize, true); c.setUint32(24, e.usize, true); c.setUint16(28, e.nameBytes.length, true); c.setUint32(42, off, true);
+      cen.push(c.buffer, e.nameBytes);
+      off += 30 + e.nameBytes.length + e.data.length;
+    }
+    const z = new DataView(new ArrayBuffer(22));
+    z.setUint32(0, 0x06054b50, true); z.setUint16(8, entries.length, true); z.setUint16(10, entries.length, true);
+    z.setUint32(12, cen.reduce((a, b) => a + b.byteLength, 0), true); z.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, z.buffer]).arrayBuffer();
+  }
+  // Màu chữ khai báo trong style (Heading, style riêng…), có tính kế thừa basedOn.
+  function styleColors(xml) {
+    const own = {}, base = {}, res = {};
+    const d = new DOMParser().parseFromString(xml, "application/xml");
+    for (const s of d.getElementsByTagNameNS(W, "style")) {
+      const id = wval(s, "styleId"), c = kid(kid(s, "rPr"), "color");
+      if (c) own[id] = hex(wval(c)) || "";
+      base[id] = wval(kid(s, "basedOn"));
+    }
+    const get = (id, k) => (!id || k > 15 ? null : id in own ? own[id] || null : get(base[id], k + 1));
+    Object.keys(base).forEach(id => (res[id] = get(id, 0)));
+    return res;
+  }
+  function prep(xml, sc) {
+    const d = new DOMParser().parseFromString(xml, "application/xml");
+    if (d.getElementsByTagName("parsererror").length) throw new Error("xml");
+    const map = new Set();
+    const mk = n => d.createElementNS(W, "w:" + n);
+    const setRStyle = (r, id) => {
+      let pr = kid(r, "rPr");
+      if (!pr) { pr = mk("rPr"); r.insertBefore(pr, r.firstChild); }
+      let s = kid(pr, "rStyle");
+      if (!s) { s = mk("rStyle"); pr.insertBefore(s, pr.firstChild); }
+      s.setAttributeNS(W, "w:val", id);
+    };
+    const parOf = el => { while (el && !(el.localName === "p" && el.namespaceURI === W)) el = el.parentNode; return el; };
+    const pStyle = p => wval(kid(kid(p, "pPr"), "pStyle"));
+    for (const r of [...d.getElementsByTagNameNS(W, "r")]) {
+      const pr = kid(r, "rPr"), p = parOf(r);
+      let col = hex(wval(kid(pr, "color")));
+      if (!kid(pr, "color")) col = sc[wval(kid(pr, "rStyle"))] || (p && sc[pStyle(p)]) || null;
+      let fill = hex(wval(kid(pr, "shd"), "fill"));
+      if (col === "000000") col = null;
+      if (fill === "FFFFFF") fill = null;
+      if (!col && !fill) continue;
+      const id = `zr${col || "x"}${fill || "x"}`;
+      setRStyle(r, id);
+      map.add(`r.${id} => span${col ? ".zc-" + col : ""}${fill ? ".zb-" + fill : ""}`);
+    }
+    for (const p of [...d.getElementsByTagNameNS(W, "p")]) {
+      const ppr = kid(p, "pPr");
+      let al = wval(kid(ppr, "jc"));
+      al = al === "center" ? "center" : al === "right" || al === "end" ? "right" : null;
+      let fill = hex(wval(kid(ppr, "shd"), "fill"));
+      for (let a = p.parentNode; !fill && a && a.nodeType === 1; a = a.parentNode)
+        if (a.localName === "tc" && a.namespaceURI === W) { fill = hex(wval(kid(kid(a, "tcPr"), "shd"), "fill")); break; }
+      if (fill === "FFFFFF") fill = null;
+      if (!al && !fill) continue;
+      const id = `zp${al || "x"}${fill || "x"}`;
+      const r = mk("r"), t = mk("t");
+      t.textContent = "​";
+      r.appendChild(t);
+      setRStyle(r, id);
+      p.insertBefore(r, ppr ? ppr.nextSibling : p.firstChild);
+      map.add(`r.${id} => span.zp${al ? ".za-" + al : ""}${fill ? ".zf-" + fill : ""}:fresh`);
+    }
+    return { xml: new XMLSerializer().serializeToString(d), map: [...map] };
+  }
+  async function keepLook(buf) {
+    const es = unzip(buf), td = new TextDecoder();
+    const doc = es.find(e => e.name === "word/document.xml"), st = es.find(e => e.name === "word/styles.xml");
+    const sc = st ? styleColors(td.decode(await inflate(st))) : {};
+    const r = prep(td.decode(await inflate(doc)), sc);
+    const data = new TextEncoder().encode(r.xml);
+    Object.assign(doc, { method: 0, data, csize: data.length, usize: data.length, crc: crc32(data) });
+    return { buf: await zip(es), map: r.map };
+  }
   async function docxToHtml(buf) {
     await loadMammoth();
-    const r = await mammoth.convertToHtml({ arrayBuffer: buf }, { styleMap: HL_MAP });
+    let map = HL_MAP;
+    try { const k = await keepLook(buf); buf = k.buf; map = k.map.concat(HL_MAP); }
+    catch (e) { console.warn("Không giữ được màu từ Word, dùng cách đọc thường:", e); }
+    const r = await mammoth.convertToHtml({ arrayBuffer: buf }, { styleMap: map });
     return r.value;
   }
 
