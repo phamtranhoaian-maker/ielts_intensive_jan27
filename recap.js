@@ -30,6 +30,7 @@
 .rc-form input{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 .rc-form .row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px}
 @media (max-width:560px){.rc-form .row{grid-template-columns:1fr}}
+.rc-redo{display:inline-flex;align-items:center;cursor:pointer;min-height:48px;padding:0 18px;border-radius:var(--r);font-weight:600;font-size:15px}
 .rc-msg{font-weight:600;margin:10px 0 0}.rc-msg.err{color:var(--red)}.rc-msg.ok{color:#2f9e5b}
 .rc-prev{margin-top:14px;border:2px dashed var(--line);border-radius:14px;padding:12px;max-height:60vh;overflow:auto;background:var(--bg)}
 .rc-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -414,7 +415,7 @@
     try {
       const r = await call("GET", "?id=" + encodeURIComponent(id));
       const p = parts(r.lesson_date);
-      sec.innerHTML = `<div class="rc-top"><button class="rc-ghost" id="rcBack">← Tất cả buổi học</button>${r.html ? '<button class="rc-ghost" id="rcPrint">🖨 In / Lưu PDF</button>' : ""}</div>
+      sec.innerHTML = `<div class="rc-top"><button class="rc-ghost" id="rcBack">← Tất cả buổi học</button>${r.html ? '<button class="rc-ghost" id="rcPrint">🖨 In / Lưu PDF</button>' : ""}${AUTH.isAdmin() ? '<label class="rc-ghost rc-redo">📝 Thay file Word<input type="file" id="rcRedo" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>' : ""}</div><p class="rc-msg" id="rcRedoMsg" hidden></p>
         <div class="rc-title"><div class="d">${esc(p.full)}</div><h2>${esc(r.title || "Recap buổi học")}</h2></div>${filesBox(r)}<article id="rcDoc"></article>
         <div style="margin-top:20px"><button class="rc-ghost" id="rcBack2">← Tất cả buổi học</button></div>`;
       if (r.html) render(document.getElementById("rcDoc"), r.html);
@@ -429,6 +430,23 @@
           if (!confirm(`Xoá tài liệu "${rm.dataset.name}"?`)) return;
           try { await call("POST", "", { action: "detach", id: r.id, path: rm.dataset.rm }); open(r.id); } catch (err) { alert(err.message); }
         }
+      };
+      // Admin: thay nội dung bằng file Word mới (giữ ngày, tên, tài liệu đính kèm).
+      const redo = document.getElementById("rcRedo");
+      if (redo) redo.onchange = async () => {
+        const m = document.getElementById("rcRedoMsg"), file = redo.files[0];
+        const say = (ok, t) => { m.hidden = false; m.className = "rc-msg " + (ok ? "ok" : "err"); m.textContent = t; };
+        if (!file) return;
+        if (!/\.docx$/i.test(file.name)) return say(false, "Chỉ nhận file Word đuôi .docx.");
+        try {
+          say(true, "Đang đọc file…");
+          const html = await docxToHtml(await file.arrayBuffer());
+          if (!html.trim()) throw new Error("File không có nội dung.");
+          say(true, "Đang lưu…");
+          await call("POST", "", { action: "sethtml", id: r.id, html: clean(html) });
+          open(r.id);
+        } catch (err) { say(false, err.message || "Không thay được file."); }
+        redo.value = "";
       };
       const att = document.getElementById("rcAtt");
       if (att) att.onchange = async () => {
