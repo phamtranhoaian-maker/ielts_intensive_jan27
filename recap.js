@@ -46,6 +46,9 @@
 a.rc-hw-open{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:var(--r);text-decoration:none;font-weight:600}
 .rc-hw-note{margin:8px 0 0;font-style:italic;color:var(--soft)}
 @media print{.rc-hw{display:none}}
+.rc-hwb{display:inline-block;margin-left:8px;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--band);color:var(--bandink)}
+.rc-hwb.new{background:#fde8eb;color:var(--red)}
+.rc-hw-st{font-weight:700}.rc-hw-st.new{color:var(--red)}.rc-hw-st.ok{color:#2f9e5b}
 .rc-redo{display:inline-flex;align-items:center;cursor:pointer;min-height:48px;padding:0 18px;border-radius:var(--r);font-weight:600;font-size:15px}
 .rc-msg{font-weight:600;margin:10px 0 0}.rc-msg.err{color:var(--red)}.rc-msg.ok{color:#2f9e5b}
 .rc-prev{margin-top:14px;border:2px dashed var(--line);border-radius:14px;padding:12px;max-height:60vh;overflow:auto;background:var(--bg)}
@@ -416,6 +419,20 @@ a.rc-hw-open{display:inline-flex;align-items:center;min-height:42px;padding:0 16
       if (it) open(it.dataset.id);
     };
     box.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.id) { e.preventDefault(); open(e.target.dataset.id); } };
+    if (AUTH.isAdmin()) hwBadges(box);
+  }
+  // Admin: số bài nộp / chưa chấm bên cạnh mỗi buổi.
+  async function hwBadges(box) {
+    let counts;
+    try { counts = (await hwCall("GET", "?summary=1")).counts || {}; } catch (e) { return; }
+    box.querySelectorAll(".rc-item[data-id]").forEach(it => {
+      const c = counts[it.dataset.id];
+      if (!c) return;
+      const b = document.createElement("span");
+      b.className = "rc-hwb" + (c.pending ? " new" : "");
+      b.textContent = c.pending ? `📮 ${c.pending} bài chưa chấm` : `✅ ${c.total} bài đã chấm`;
+      (it.querySelector(".t small") || it.querySelector(".t")).appendChild(b);
+    });
   }
 
   function filesBox(r) {
@@ -443,6 +460,7 @@ a.rc-hw-open{display:inline-flex;align-items:center;min-height:42px;padding:0 16
   const driveLink = s => { try { const u = new URL(String(s || "").trim()); return u.protocol === "https:" && /^(drive|docs)\.google\.com$/i.test(u.hostname) ? u.href : null; } catch (e) { return null; } };
   const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }); };
   const nl = s => esc(s).replace(/\n/g, "<br>");
+  const hwPending = it => !it.feedback_at || new Date(it.submitted_at) > new Date(it.feedback_at);
 
   async function hw(recapId) {
     const box = document.getElementById("rcHwBody");
@@ -489,15 +507,15 @@ a.rc-hw-open{display:inline-flex;align-items:center;min-height:42px;padding:0 16
 
   function hwAdmin(box, items) {
     const jump = document.getElementById("rcHwJump");
-    if (jump) jump.textContent = `📮 Bài nộp (${items.length})`;
+    if (jump) { const n = items.filter(hwPending).length; jump.textContent = n ? `📮 Bài nộp (${n} chưa chấm)` : `📮 Bài nộp (${items.length})`; }
     if (!items.length) { box.innerHTML = `<p class="tag">Chưa có học sinh nào nộp bài cho buổi này. Học sinh sẽ dán link Google Drive ở mục này.</p>`; return; }
-    box.innerHTML = `<p class="tag">${items.length} bài đã nộp. Bấm <b>Mở bài</b> để xem và nhận xét trực tiếp trong file Drive. Ô nhận xét bên dưới là tuỳ chọn: học sinh sẽ thấy nhận xét này ngay trên trang.</p>
+    box.innerHTML = `<p class="tag">${items.length} bài đã nộp. Bấm <b>Mở bài</b> để xem và nhận xét trực tiếp trong file Drive. Chấm xong cô bấm <b>Lưu &amp; đánh dấu đã chấm</b> (có thể để trống ô nhận xét nếu đã nhận xét trong Drive). Nhận xét ghi ở đây học sinh sẽ thấy ngay trên trang.</p>
       <div class="rc-hw-list">${items.map(it => `<div class="rc-hw-item" data-id="${esc(it.id)}">
-        <div class="rc-hw-head"><div><b>${esc(it.student_name || "Học sinh")}</b><small>Nộp lúc ${esc(when(it.submitted_at))}${it.feedback ? " · ✅ đã nhận xét" : ""}</small></div>
+        <div class="rc-hw-head"><div><b>${esc(it.student_name || "Học sinh")}</b><small>Nộp lúc ${esc(when(it.submitted_at))} · ${hwPending(it) ? '<span class="rc-hw-st new">🆕 chưa chấm</span>' : '<span class="rc-hw-st ok">✅ đã chấm</span>'}</small></div>
         <a class="rc-btn rc-hw-open" href="${esc(driveLink(it.link) || "#")}" target="_blank" rel="noopener">Mở bài ↗</a></div>
         ${it.note ? `<p class="rc-hw-note">“${nl(it.note)}”</p>` : ""}
         <textarea rows="2" maxlength="5000" placeholder="Nhận xét ngắn cho học sinh (không bắt buộc)">${esc(it.feedback)}</textarea>
-        <div class="rc-hw-bar"><button class="rc-ghost" data-save>Lưu nhận xét</button><span class="rc-msg" hidden></span></div></div>`).join("")}</div>`;
+        <div class="rc-hw-bar"><button class="rc-ghost" data-save>✅ Lưu &amp; đánh dấu đã chấm</button><span class="rc-msg" hidden></span></div></div>`).join("")}</div>`;
     box.querySelectorAll("[data-save]").forEach(btn => (btn.onclick = async () => {
       const card = btn.closest(".rc-hw-item"), m = card.querySelector(".rc-msg");
       const say = (ok, t) => { m.hidden = false; m.className = "rc-msg " + (ok ? "ok" : "err"); m.textContent = t; };
@@ -505,6 +523,8 @@ a.rc-hw-open{display:inline-flex;align-items:center;min-height:42px;padding:0 16
       try {
         await hwCall("POST", "", { action: "feedback", id: card.dataset.id, feedback: card.querySelector("textarea").value });
         say(true, "Đã lưu ✓");
+        const st = card.querySelector(".rc-hw-st");
+        if (st) { st.className = "rc-hw-st ok"; st.textContent = "✅ đã chấm"; }
       } catch (e) { say(false, e.message); }
       btn.disabled = false;
     }));
