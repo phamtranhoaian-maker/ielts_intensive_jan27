@@ -143,6 +143,25 @@ module.exports = async (req, res) => {
       return;
     }
 
+    if (b.action === "sethtml") {
+      // Thay nội dung recap bằng bản đọc lại từ file Word (giữ ngày, tên, tài liệu).
+      const id = String(b.id || "");
+      const html = String(b.html || "");
+      if (!UUID.test(id)) throw new Error("Mã buổi học không hợp lệ.");
+      if (!html.trim()) throw new Error("File không có nội dung.");
+      if (html.length > MAX_HTML) throw new Error("File quá lớn (thường do nhiều hình). Cô bớt hình hoặc giảm kích thước hình rồi thử lại.");
+      const r = await fetch(table + "?id=eq." + id, {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=representation" }, serviceHeaders()),
+        body: JSON.stringify({ html }),
+      });
+      const j = await readJson(r);
+      if (!r.ok) throw new Error(missing(j) ? NEED_SQL : j.message || "Không lưu được recap.");
+      if (!Array.isArray(j) || !j.length) throw new Error("Không tìm thấy buổi học này.");
+      res.status(200).json({ ok: true });
+      return;
+    }
+
     if (b.action === "attach") {
       const id = String(b.id || "");
       if (!UUID.test(id)) throw new Error("Mã buổi học không hợp lệ.");
