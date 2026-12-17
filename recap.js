@@ -60,6 +60,11 @@
 .rc-doc .rc-tip{background:#E7F0FB;border-left:5px solid #BCD7F5;border-radius:10px;padding:10px 14px;margin:10px 0}
 .rc-doc .rc-good{background:#e6f6ec;border-left:5px solid #2f9e5b;border-radius:12px;padding:12px 16px;margin:10px 0}
 .rc-doc .rc-note{font-size:14px;color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+.rc-doc mark{background:#fff27a;color:inherit;border-radius:3px;padding:0 2px;cursor:auto;text-decoration:none;outline:0}
+.rc-doc mark.hl-green{background:#b6f3a8}.rc-doc mark.hl-cyan{background:#a9eef5}.rc-doc mark.hl-magenta{background:#f7b9ef}
+.rc-doc mark.hl-red{background:#ffb3ad}.rc-doc mark.hl-blue{background:#b5cdff}.rc-doc mark.hl-lightgray{background:#e4e4e4}
+.rc-doc mark.hl-darkyellow{background:#e6d36a}.rc-doc mark.hl-darkgreen{background:#8fd18f}.rc-doc mark.hl-darkcyan{background:#86d1d1}
+.rc-doc mark.hl-darkmagenta{background:#d9a0d9}.rc-doc mark.hl-darkred{background:#f09a9a}.rc-doc mark.hl-darkblue{background:#9fb4ee}.rc-doc mark.hl-darkgray{background:#c4c4c4}
 .rc-doc .rc-big{font:700 clamp(26px,5vw,36px) "Be Vietnam Pro",sans-serif;margin:0}
 .rc-doc table.rc-err th{background:var(--band);color:var(--bandink);font-weight:700}
 .rc-doc table.rc-err th *{font-weight:700}
@@ -179,9 +184,12 @@
       document.head.appendChild(s);
     });
   }
+  // Mammoth mặc định bỏ highlight và gạch chân của Word → giữ lại bằng styleMap.
+  const HL = ["yellow", "green", "cyan", "magenta", "red", "blue", "lightGray", "darkYellow", "darkGreen", "darkCyan", "darkMagenta", "darkRed", "darkBlue", "darkGray"];
+  const HL_MAP = HL.map(c => `highlight[color='${c}'] => mark.hl-${c.toLowerCase()}:fresh`).concat(["highlight => mark.hl-yellow:fresh", "u => u"]);
   async function docxToHtml(buf) {
     await loadMammoth();
-    const r = await mammoth.convertToHtml({ arrayBuffer: buf });
+    const r = await mammoth.convertToHtml({ arrayBuffer: buf }, { styleMap: HL_MAP });
     return r.value;
   }
 
