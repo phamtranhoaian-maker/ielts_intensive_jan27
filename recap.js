@@ -30,6 +30,22 @@
 .rc-form input{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 .rc-form .row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px}
 @media (max-width:560px){.rc-form .row{grid-template-columns:1fr}}
+.rc-hw{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:16px;padding:16px 18px;margin-top:28px;scroll-margin-top:90px}
+.rc-hw h3{font:700 20px "Be Vietnam Pro",sans-serif;margin:0 0 6px}
+.rc-hw label{display:block;font-weight:600;font-size:15px;margin-top:12px}
+.rc-hw input,.rc-hw textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.rc-hw-steps{margin:6px 0 0;padding-left:20px;font-size:15px;color:var(--soft)}.rc-hw-steps li{margin:3px 0}
+.rc-hw-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.rc-hw-bar .rc-msg{margin:0}
+.rc-hw-done p{margin:8px 0}.rc-hw-done a{font-weight:600}
+.rc-hw-fb{background:#e6f6ec;border-left:5px solid #2f9e5b;border-radius:12px;padding:10px 14px;margin-top:12px}.rc-hw-fb p{margin:6px 0 0}
+.rc-hw-list{display:grid;gap:12px;margin-top:12px}
+.rc-hw-item{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.rc-hw-item textarea{background:var(--card)}
+.rc-hw-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rc-hw-head b{font:600 17px "Be Vietnam Pro",sans-serif}.rc-hw-head small{display:block;color:var(--soft);font-size:13px}
+a.rc-hw-open{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:var(--r);text-decoration:none;font-weight:600}
+.rc-hw-note{margin:8px 0 0;font-style:italic;color:var(--soft)}
+@media print{.rc-hw{display:none}}
 .rc-redo{display:inline-flex;align-items:center;cursor:pointer;min-height:48px;padding:0 18px;border-radius:var(--r);font-weight:600;font-size:15px}
 .rc-msg{font-weight:600;margin:10px 0 0}.rc-msg.err{color:var(--red)}.rc-msg.ok{color:#2f9e5b}
 .rc-prev{margin-top:14px;border:2px dashed var(--line);border-radius:14px;padding:12px;max-height:60vh;overflow:auto;background:var(--bg)}
@@ -410,15 +426,102 @@
       ${admin ? `<label class="rc-attach">+ Đính kèm file (PDF, Word, PowerPoint, hình…)<input type="file" id="rcAtt" multiple hidden></label><p class="rc-msg" id="rcAttMsg" hidden></p>` : ""}</div>`;
   }
 
+  /* ---------- Nộp bài tập về nhà (link Google Drive) ---------- */
+  async function hwCall(method, query, body) {
+    await AUTH.ready;
+    const t = await AUTH.token();
+    const r = await fetch("/api/homework" + (query || ""), {
+      method,
+      headers: Object.assign({ Authorization: "Bearer " + t }, body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Lỗi " + r.status);
+    return j;
+  }
+  const driveLink = s => { try { const u = new URL(String(s || "").trim()); return u.protocol === "https:" && /^(drive|docs)\.google\.com$/i.test(u.hostname) ? u.href : null; } catch (e) { return null; } };
+  const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }); };
+  const nl = s => esc(s).replace(/\n/g, "<br>");
+
+  async function hw(recapId) {
+    const box = document.getElementById("rcHwBody");
+    if (!box) return;
+    let items;
+    try { items = (await hwCall("GET", "?recap=" + encodeURIComponent(recapId))).items || []; }
+    catch (e) { box.innerHTML = `<p class="rc-msg err">${esc(e.message)}</p>`; return; }
+    if (AUTH.isAdmin()) hwAdmin(box, items);
+    else hwStudent(box, recapId, items[0] || null, false);
+  }
+
+  function hwStudent(box, recapId, it, editing) {
+    if (it && !editing) {
+      box.innerHTML = `<div class="rc-hw-done"><p><b>✅ Em đã nộp bài</b> <span class="tag">lúc ${esc(when(it.submitted_at))}</span></p>
+        <p><a href="${esc(driveLink(it.link) || "#")}" target="_blank" rel="noopener">Mở bài em đã nộp ↗</a></p>
+        ${it.note ? `<p class="tag">Lời nhắn: ${nl(it.note)}</p>` : ""}
+        <button class="rc-ghost" id="hwEdit">Sửa link / nộp lại</button></div>
+        ${it.feedback ? `<div class="rc-hw-fb"><b>💬 Nhận xét của cô</b><p>${nl(it.feedback)}</p></div>` : `<p class="tag" style="margin-top:12px">Cô sẽ nhận xét trực tiếp trong file Drive của em hoặc ngay tại đây.</p>`}`;
+      document.getElementById("hwEdit").onclick = () => hwStudent(box, recapId, it, true);
+      return;
+    }
+    box.innerHTML = `<form id="hwF" novalidate>
+      <ol class="rc-hw-steps"><li>Làm bài trên Google Docs, hoặc tải file bài làm lên Google Drive.</li>
+      <li>Bấm <b>Chia sẻ</b> → ở mục <b>Quyền truy cập chung</b> chọn <b>Bất kỳ ai có đường liên kết</b>, vai trò <b>Người nhận xét</b>.</li>
+      <li>Bấm <b>Sao chép đường liên kết</b> rồi dán vào ô dưới đây.</li></ol>
+      <label>Link Google Drive<input name="link" type="url" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/…" value="${esc(it ? it.link : "")}"></label>
+      <label>Lời nhắn cho cô <span class="tag">(không bắt buộc)</span><textarea name="note" rows="2" maxlength="1000">${esc(it ? it.note : "")}</textarea></label>
+      <div class="rc-hw-bar"><button class="rc-btn" id="hwSave">${it ? "Lưu" : "Nộp bài"}</button>${it ? '<button type="button" class="rc-ghost" id="hwCancel">Huỷ</button>' : ""}</div>
+      <p class="rc-msg" id="hwMsg" hidden></p></form>`;
+    const F = document.getElementById("hwF"), msg = document.getElementById("hwMsg"), save = document.getElementById("hwSave");
+    const say = (ok, t) => { msg.hidden = false; msg.className = "rc-msg " + (ok ? "ok" : "err"); msg.textContent = t; };
+    const cancel = document.getElementById("hwCancel");
+    if (cancel) cancel.onclick = () => hwStudent(box, recapId, it, false);
+    F.onsubmit = async e => {
+      e.preventDefault();
+      if (!driveLink(F.link.value)) return say(false, "Link chưa đúng. Em dán link Google Drive (bắt đầu bằng https://drive.google.com hoặc https://docs.google.com).");
+      save.disabled = true; say(true, "Đang nộp…");
+      try {
+        const j = await hwCall("POST", "", { action: "submit", recap: recapId, link: F.link.value.trim(), note: F.note.value });
+        hwStudent(box, recapId, j.item, false);
+      } catch (err) { say(false, err.message); save.disabled = false; }
+    };
+  }
+
+  function hwAdmin(box, items) {
+    const jump = document.getElementById("rcHwJump");
+    if (jump) jump.textContent = `📮 Bài nộp (${items.length})`;
+    if (!items.length) { box.innerHTML = `<p class="tag">Chưa có học sinh nào nộp bài cho buổi này. Học sinh sẽ dán link Google Drive ở mục này.</p>`; return; }
+    box.innerHTML = `<p class="tag">${items.length} bài đã nộp. Bấm <b>Mở bài</b> để xem và nhận xét trực tiếp trong file Drive. Ô nhận xét bên dưới là tuỳ chọn: học sinh sẽ thấy nhận xét này ngay trên trang.</p>
+      <div class="rc-hw-list">${items.map(it => `<div class="rc-hw-item" data-id="${esc(it.id)}">
+        <div class="rc-hw-head"><div><b>${esc(it.student_name || "Học sinh")}</b><small>Nộp lúc ${esc(when(it.submitted_at))}${it.feedback ? " · ✅ đã nhận xét" : ""}</small></div>
+        <a class="rc-btn rc-hw-open" href="${esc(driveLink(it.link) || "#")}" target="_blank" rel="noopener">Mở bài ↗</a></div>
+        ${it.note ? `<p class="rc-hw-note">“${nl(it.note)}”</p>` : ""}
+        <textarea rows="2" maxlength="5000" placeholder="Nhận xét ngắn cho học sinh (không bắt buộc)">${esc(it.feedback)}</textarea>
+        <div class="rc-hw-bar"><button class="rc-ghost" data-save>Lưu nhận xét</button><span class="rc-msg" hidden></span></div></div>`).join("")}</div>`;
+    box.querySelectorAll("[data-save]").forEach(btn => (btn.onclick = async () => {
+      const card = btn.closest(".rc-hw-item"), m = card.querySelector(".rc-msg");
+      const say = (ok, t) => { m.hidden = false; m.className = "rc-msg " + (ok ? "ok" : "err"); m.textContent = t; };
+      btn.disabled = true;
+      try {
+        await hwCall("POST", "", { action: "feedback", id: card.dataset.id, feedback: card.querySelector("textarea").value });
+        say(true, "Đã lưu ✓");
+      } catch (e) { say(false, e.message); }
+      btn.disabled = false;
+    }));
+  }
+
   async function open(id) {
     sec.innerHTML = `<p class="tag">Đang tải…</p>`;
     try {
       const r = await call("GET", "?id=" + encodeURIComponent(id));
       const p = parts(r.lesson_date);
-      sec.innerHTML = `<div class="rc-top"><button class="rc-ghost" id="rcBack">← Tất cả buổi học</button>${r.html ? '<button class="rc-ghost" id="rcPrint">🖨 In / Lưu PDF</button>' : ""}${AUTH.isAdmin() ? '<label class="rc-ghost rc-redo">📝 Thay file Word<input type="file" id="rcRedo" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>' : ""}</div><p class="rc-msg" id="rcRedoMsg" hidden></p>
+      sec.innerHTML = `<div class="rc-top"><button class="rc-ghost" id="rcBack">← Tất cả buổi học</button>${r.html ? '<button class="rc-ghost" id="rcPrint">🖨 In / Lưu PDF</button>' : ""}<button class="rc-ghost" id="rcHwJump">📮 Nộp bài tập</button>${AUTH.isAdmin() ? '<label class="rc-ghost rc-redo">📝 Thay file Word<input type="file" id="rcRedo" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>' : ""}</div><p class="rc-msg" id="rcRedoMsg" hidden></p>
         <div class="rc-title"><div class="d">${esc(p.full)}</div><h2>${esc(r.title || "Recap buổi học")}</h2></div>${filesBox(r)}<article id="rcDoc"></article>
+        <section class="rc-hw" id="rcHw"><h3>📮 Nộp bài tập về nhà</h3><div id="rcHwBody"><p class="tag">Đang tải…</p></div></section>
         <div style="margin-top:20px"><button class="rc-ghost" id="rcBack2">← Tất cả buổi học</button></div>`;
       if (r.html) render(document.getElementById("rcDoc"), r.html);
+      document.getElementById("rcHwJump").onclick = () => document.getElementById("rcHw").scrollIntoView({ behavior: "smooth", block: "start" });
+      hw(r.id);
       document.getElementById("rcBack").onclick = document.getElementById("rcBack2").onclick = () => { showList(); sec.scrollIntoView({ block: "start" }); };
       const pr = document.getElementById("rcPrint");
       if (pr) pr.onclick = () => print();
